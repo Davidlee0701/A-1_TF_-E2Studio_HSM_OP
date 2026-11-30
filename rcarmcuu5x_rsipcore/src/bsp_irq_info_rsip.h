@@ -1,0 +1,121 @@
+/*
+* Copyright (c) 2024 - 2026 Renesas Electronics Corporation and/or its affiliates
+*
+* SPDX-License-Identifier: BSD-3-Clause
+*/
+
+#ifndef BSP_IRQ_INFO_RSIP_H
+#define BSP_IRQ_INFO_RSIP_H
+
+/*******************************************************************************************************************//**
+ * @addtogroup BSP_MCU_RCARMUCU5L_RSIP
+ * @{
+ **********************************************************************************************************************/
+
+/***********************************************************************************************************************
+ * Macro definitions
+ **********************************************************************************************************************/
+
+#define INTSYSSTPRQ_RSIP_IRQn                        ((IRQn_Type) 0)
+#define INTRSIPAES0WR_RSIP_IRQn                      ((IRQn_Type) 1)
+#define INTRSIPAES0RD_RSIP_IRQn                      ((IRQn_Type) 2)
+#define INTRSIPPNGIRQ_RSIP_IRQn                      ((IRQn_Type) 3)
+#define INTRSIPTRNGHT_RSIP_IRQn                      ((IRQn_Type) 4)
+#define INTRSIPTRNGERR_RSIP_IRQn                     ((IRQn_Type) 5)
+#define INTRSIPPCKCIRQ_RSIP_IRQn                     ((IRQn_Type) 6)
+#define INTRSIPPCKCSUSP_RSIP_IRQn                    ((IRQn_Type) 7)
+#define INTRSIPSHA20END_RSIP_IRQn                    ((IRQn_Type) 8)
+#define INTRSIPSHA30END_RSIP_IRQn                    ((IRQn_Type) 9)
+#define INTRSIPSMA30BIREQ_RSIP_IRQn                  ((IRQn_Type) 10)
+#define INTRSIPSMA30END_RSIP_IRQn                    ((IRQn_Type) 11)
+#define INTRSIPSM4BOWR_RSIP_IRQn                     ((IRQn_Type) 12)
+#define INTRSIPSM4BORD_RSIP_IRQn                     ((IRQn_Type) 13)
+#define INTRSIPOSTMO_RSIP_IRQn                       ((IRQn_Type) 14)
+#define INTRSIPOSTMI_RSIP_IRQn                       ((IRQn_Type) 15)
+#define INTRSIPWDTA0_RSIP_IRQn                       ((IRQn_Type) 16)
+#define INTRSIPDMACH0_RSIP_IRQn                      ((IRQn_Type) 17)
+#define INTRSIPDMACH1_RSIP_IRQn                      ((IRQn_Type) 18)
+#define INTRSIPDMACH2_RSIP_IRQn                      ((IRQn_Type) 19)
+#define INTDBGCRCDREQ0_RSIP_IRQn                     ((IRQn_Type) 22)
+#define INTDBGCRCDREQ1_RSIP_IRQn                     ((IRQn_Type) 23)
+#define INTDBGCRRDRE_RSIP_IRQn                       ((IRQn_Type) 24)
+#define INTRSIPRAMECCSED_RSIP_IRQn                   ((IRQn_Type) 25)
+#define INTRSIPRAMECCDED_RSIP_IRQn                   ((IRQn_Type) 26)
+#define INTRSIPANTTAMPER_RSIP_IRQn                   ((IRQn_Type) 30)
+#define INTRSIPCBSUWAC_RSIP_IRQn                     ((IRQn_Type) 31)
+#define INTRSIPPABUSRESP_RSIP_IRQn                   ((IRQn_Type) 32)
+#define INTRSIPDMAADDRERR_RSIP_IRQn                  ((IRQn_Type) 33)
+#define INTH2S_RSIP_IRQn                             ((IRQn_Type) 34)
+#define INTH2SS_RSIP_IRQn                            ((IRQn_Type) 35)
+#define INTFSACSREQ0_RSIP_IRQn                       ((IRQn_Type) 36)
+#define INTFACI0ERR_RSIP_IRQn                        ((IRQn_Type) 38)
+#define INTFACI0ENDNM_RSIP_IRQn                      ((IRQn_Type) 39)
+#define INTFICUIFOILA_RSIP_IRQn                      ((IRQn_Type) 40)
+#define INTFACI2ERR_RSIP_IRQn                        ((IRQn_Type) 41)
+#define INTFACI2ENDNM_RSIP_IRQn                      ((IRQn_Type) 42)
+#define INTDCUDEGRAD_RSIP_IRQn                       ((IRQn_Type) 44)
+#define INTPABGRERF_RSIP_IRQn                        ((IRQn_Type) 45)
+#define INTECM0CFGERR_RSIP_IRQn                      ((IRQn_Type) 46)
+#define INTECM0DFGERR_RSIP_IRQn                      ((IRQn_Type) 47)
+#define INTECCSDF_RSIP_IRQn                          ((IRQn_Type) 48)
+#define INTECCDDF_RSIP_IRQn                          ((IRQn_Type) 49)
+#define INTEXTWDTBA_RSIP_IRQn                        ((IRQn_Type) 50)
+#define INTCLMAS_RSIP_IRQn                           ((IRQn_Type) 51)
+#define INTRCAN_RSIP_IRQn                            ((IRQn_Type) 52)
+#define INTPDMAC_RSIP_IRQn                           ((IRQn_Type) 53)
+#define INTXCAN_RSIP_IRQn                            ((IRQn_Type) 54)
+#define INTOTUL_OTABE_RSIP_IRQn                      ((IRQn_Type) 55)
+
+#define VECTOR_NUMBER_INTSYSSTPRQ_RSIP_IRQn          ((IRQn_Type) 0)
+#define VECTOR_NUMBER_INTRSIPAES0WR_RSIP_IRQn        ((IRQn_Type) 1)
+#define VECTOR_NUMBER_INTRSIPAES0RD_RSIP_IRQn        ((IRQn_Type) 2)
+#define VECTOR_NUMBER_INTRSIPPNGIRQ_RSIP_IRQn        ((IRQn_Type) 3)
+#define VECTOR_NUMBER_INTRSIPTRNGHT_RSIP_IRQn        ((IRQn_Type) 4)
+#define VECTOR_NUMBER_INTRSIPTRNGERR_RSIP_IRQn       ((IRQn_Type) 5)
+#define VECTOR_NUMBER_INTRSIPPCKCIRQ_RSIP_IRQn       ((IRQn_Type) 6)
+#define VECTOR_NUMBER_INTRSIPPCKCSUSP_RSIP_IRQn      ((IRQn_Type) 7)
+#define VECTOR_NUMBER_INTRSIPSHA20END_RSIP_IRQn      ((IRQn_Type) 8)
+#define VECTOR_NUMBER_INTRSIPSHA30END_RSIP_IRQn      ((IRQn_Type) 9)
+#define VECTOR_NUMBER_INTRSIPSMA30BIREQ_RSIP_IRQn    ((IRQn_Type) 10)
+#define VECTOR_NUMBER_INTRSIPSMA30END_RSIP_IRQn      ((IRQn_Type) 11)
+#define VECTOR_NUMBER_INTRSIPSM4BOWR_RSIP_IRQn       ((IRQn_Type) 12)
+#define VECTOR_NUMBER_INTRSIPSM4BORD_RSIP_IRQn       ((IRQn_Type) 13)
+#define VECTOR_NUMBER_INTRSIPOSTMO_RSIP_IRQn         ((IRQn_Type) 14)
+#define VECTOR_NUMBER_INTRSIPOSTMI_RSIP_IRQn         ((IRQn_Type) 15)
+#define VECTOR_NUMBER_INTRSIPWDTA0_RSIP_IRQn         ((IRQn_Type) 16)
+#define VECTOR_NUMBER_INTRSIPDMACH0_RSIP_IRQn        ((IRQn_Type) 17)
+#define VECTOR_NUMBER_INTRSIPDMACH1_RSIP_IRQn        ((IRQn_Type) 18)
+#define VECTOR_NUMBER_INTRSIPDMACH2_RSIP_IRQn        ((IRQn_Type) 19)
+#define VECTOR_NUMBER_INTDBGCRCDREQ0_RSIP_IRQn       ((IRQn_Type) 22)
+#define VECTOR_NUMBER_INTDBGCRCDREQ1_RSIP_IRQn       ((IRQn_Type) 23)
+#define VECTOR_NUMBER_INTDBGCRRDRE_RSIP_IRQn         ((IRQn_Type) 24)
+#define VECTOR_NUMBER_INTRSIPRAMECCSED_RSIP_IRQn     ((IRQn_Type) 25)
+#define VECTOR_NUMBER_INTRSIPRAMECCDED_RSIP_IRQn     ((IRQn_Type) 26)
+#define VECTOR_NUMBER_INTRSIPANTTAMPER_RSIP_IRQn     ((IRQn_Type) 30)
+#define VECTOR_NUMBER_INTRSIPCBSUWAC_RSIP_IRQn       ((IRQn_Type) 31)
+#define VECTOR_NUMBER_INTRSIPPABUSRESP_RSIP_IRQn     ((IRQn_Type) 32)
+#define VECTOR_NUMBER_INTRSIPDMAADDRERR_RSIP_IRQn    ((IRQn_Type) 33)
+#define VECTOR_NUMBER_INTH2S_RSIP_IRQn               ((IRQn_Type) 34)
+#define VECTOR_NUMBER_INTH2SS_RSIP_IRQn              ((IRQn_Type) 35)
+#define VECTOR_NUMBER_INTFSACSREQ0_RSIP_IRQn         ((IRQn_Type) 36)
+#define VECTOR_NUMBER_INTFACI0ERR_RSIP_IRQn          ((IRQn_Type) 38)
+#define VECTOR_NUMBER_INTFACI0ENDNM_RSIP_IRQn        ((IRQn_Type) 39)
+#define VECTOR_NUMBER_INTFICUIFOILA_RSIP_IRQn        ((IRQn_Type) 40)
+#define VECTOR_NUMBER_INTFACI2ERR_RSIP_IRQn          ((IRQn_Type) 41)
+#define VECTOR_NUMBER_INTFACI2ENDNM_RSIP_IRQn        ((IRQn_Type) 42)
+#define VECTOR_NUMBER_INTDCUDEGRAD_RSIP_IRQn         ((IRQn_Type) 44)
+#define VECTOR_NUMBER_INTPABGRERF_RSIP_IRQn          ((IRQn_Type) 45)
+#define VECTOR_NUMBER_INTECM0CFGERR_RSIP_IRQn        ((IRQn_Type) 46)
+#define VECTOR_NUMBER_INTECM0DFGERR_RSIP_IRQn        ((IRQn_Type) 47)
+#define VECTOR_NUMBER_INTECCSDF_RSIP_IRQn            ((IRQn_Type) 48)
+#define VECTOR_NUMBER_INTECCDDF_RSIP_IRQn            ((IRQn_Type) 49)
+#define VECTOR_NUMBER_INTEXTWDTBA_RSIP_IRQn          ((IRQn_Type) 50)
+#define VECTOR_NUMBER_INTCLMAS_RSIP_IRQn             ((IRQn_Type) 51)
+#define VECTOR_NUMBER_INTRCAN_RSIP_IRQn              ((IRQn_Type) 52)
+#define VECTOR_NUMBER_INTPDMAC_RSIP_IRQn             ((IRQn_Type) 53)
+#define VECTOR_NUMBER_INTXCAN_RSIP_IRQn              ((IRQn_Type) 54)
+#define VECTOR_NUMBER_INTOTUL_OTABE_RSIP_IRQn        ((IRQn_Type) 55)
+
+/** @} (end addtogroup BSP_MCU_RCARMUCU5L_RSIP) */
+
+#endif

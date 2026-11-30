@@ -1,0 +1,725 @@
+/*
+                  Linker File for Renesas FSP
+*/
+include "memory_regions.icf";
+
+/* Export symbol for external using */
+export symbol RAM_START;
+export symbol RAM_LENGTH;
+export symbol GRAM_START;
+export symbol GRAM_LENGTH;
+export symbol RSIP_STCM_RAM_START;
+export symbol RSIP_STCM_RAM_LENGTH;
+
+/* The memory information for each device is done in memory regions file.
+ * The starting address and length of memory not defined in memory regions file are defined as 0. */
+
+/* Double map mode support */
+if (!isdefinedsymbol(ROM_DOUBLE_START))                 {define symbol ROM_DOUBLE_START             = 0;}
+if (!isdefinedsymbol(ROM_DOUBLE_LENGTH))                {define symbol ROM_DOUBLE_LENGTH            = 0;}
+if (!isdefinedsymbol(ROM_SINGLE_BANKA_START))           {define symbol ROM_SINGLE_BANKA_START       = 0;}
+if (!isdefinedsymbol(ROM_SINGLE_BANKA_LENGTH))          {define symbol ROM_SINGLE_BANKA_LENGTH      = 0;}
+if (!isdefinedsymbol(ROM_SINGLE_BANKB_START))           {define symbol ROM_SINGLE_BANKB_START       = 0;}
+if (!isdefinedsymbol(ROM_SINGLE_BANKB_LENGTH))          {define symbol ROM_SINGLE_BANKB_LENGTH      = 0;}
+
+/* Calculate the ROM region size */
+if (!isdefinedsymbol(MEMORY_TYPE))
+{
+    define symbol ROM_START = 0;
+    define symbol ROM_LENGTH = 0;
+}
+else
+{
+    if (MEMORY_TYPE == 1)
+    {
+        /* Double bank mode */
+        define symbol ROM_START = ROM_DOUBLE_START;
+        define symbol ROM_LENGTH = ROM_DOUBLE_LENGTH;
+
+        define symbol RSIP_ROM_START = ROM_DOUBLE_START;
+        define symbol RSIP_ROM_LENGTH = ROM_DOUBLE_LENGTH;
+    }
+    else
+    {
+        /* Single bank mode */
+        if (!isdefinedsymbol(BANK_SEL))
+        {
+            define symbol ROM_START = 0;
+            define symbol ROM_LENGTH = 0;
+
+            define symbol RSIP_ROM_START = 0;
+            define symbol RSIP_ROM_LENGTH = 0;
+        }
+        else
+        {
+            if (BANK_SEL == 1)
+            {
+                /* Bank B selected */
+                define symbol ROM_START = ROM_SINGLE_BANKB_START;
+                define symbol ROM_LENGTH = ROM_SINGLE_BANKB_LENGTH;
+
+                define symbol RSIP_ROM_START = ROM_SINGLE_BANKA_START;
+                define symbol RSIP_ROM_LENGTH = ROM_SINGLE_BANKA_LENGTH;
+            }
+            else
+            {
+                /* Bank A selected */
+                define symbol ROM_START = ROM_SINGLE_BANKA_START;
+                define symbol ROM_LENGTH = ROM_SINGLE_BANKA_LENGTH;
+
+                define symbol RSIP_ROM_START = ROM_SINGLE_BANKB_START;
+                define symbol RSIP_ROM_LENGTH = ROM_SINGLE_BANKB_LENGTH;
+            }
+        }
+    }
+}
+
+/* Secure CPU memory region */
+
+if (!isdefinedsymbol(RSIP_ROM_START))                   {define symbol RSIP_ROM_START               = 0;}
+if (!isdefinedsymbol(RSIP_ROM_LENGTH))                  {define symbol RSIP_ROM_LENGTH              = 0;}
+if (!isdefinedsymbol(RSIP_STCM_RAM_START))              {define symbol RSIP_STCM_RAM_START          = 0;}
+if (!isdefinedsymbol(RSIP_STCM_RAM_LENGTH))             {define symbol RSIP_STCM_RAM_LENGTH         = 0;}
+
+/* Define memory regions. */
+define memory mem with size = 4G;
+
+define region RSIP_ROM_region       = mem:[from RSIP_ROM_START          size RSIP_ROM_LENGTH];
+define region ROM_region            = mem:[from ROM_START               size ROM_LENGTH];
+define region RAM_SELF_region       = mem:[from RAM_SELF_START          size RAM_SELF_LENGTH];
+define region RSIP_STCM_RAM_region  = mem:[from RSIP_STCM_RAM_START     size RSIP_STCM_RAM_LENGTH];
+define region RAM_region            = mem:[from RAM_START               size RAM_LENGTH];
+define region GRAM_region           = mem:[from GRAM_START              size GRAM_LENGTH];
+define region RRAM_region           = mem:[from RRAM_START              size RRAM_LENGTH];
+define region DATA_FLASH_region     = mem:[from DATA_FLASH_START        size DATA_FLASH_LENGTH];
+define region OPBT_region           = mem:[from OPBYTE_AREA_START       size OPBYTE_AREA_LENGTH];
+
+/* (RSIP) ROM placement blocks */
+define block RSIP_ROM_BLOCK with fixed order
+{
+    block RSIP_VECTOR_TABLE with fixed order, alignment = 4
+    {
+        ro section .rsip_fixed_vectors,
+        ro section .rsip_application_vectors
+    },
+
+    block RSIP_CODE_FLASH_READONLY with fixed order, alignment = 32
+    {
+        ro section .RSIP_text,
+        ro section .text object *_rsip*,
+        ro section .RSIP_rodata,
+        ro section .rodata object *_rsip*
+    },
+
+    block CODE_FLASH_RSIP_STCM_RAM_INITIALIZED_BLOCK with fixed order, alignment = 32
+    {
+        block CODE_FLASH_DATA_INIT_RSIP_STCM_RAM_BLOCK with fixed order, alignment = 32
+        {
+            ro section .RSIP_STCM_RAM_data_init,
+            ro section .data*_init object *_rsip*
+        }
+    }
+};
+
+"RSIP_ROM" : place in RSIP_ROM_region {block RSIP_ROM_BLOCK};
+
+/* ROM placement blocks */
+define block ROM_BLOCK with fixed order
+{
+    block VECTOR_TABLE with fixed order, alignment = 512
+    {
+        ro section .fixed_vectors,
+        ro section .application_vectors
+    },
+
+    block PRIVILEGED_FUNCTIONS_BLOCK with fixed order, alignment = 32
+    {
+        ro section privileged_functions*
+    },
+
+    block FREERTOS_SYSCALLS_BLOCK with fixed order, alignment = 32
+    {
+        ro section freertos_system_calls*
+    },
+
+    block CODE_FLASH_READONLY with fixed order, alignment = 32
+    {
+        ro section .text,
+        ro section .global_text,
+        ro section .version,
+        ro section .init,
+        ro section .fini,
+        ro section .rodata,
+        ro section .global_rodata,
+        ro section .eh_frame,
+    },
+
+    block CODE_FLASH_RAM_INITIALIZED_BLOCK with fixed order, alignment = 32
+    {
+        block CODE_FLASH_CODE_IN_RAM_BLOCK with fixed order, alignment = 32
+        {
+            ro section .code_in_ram_init
+        },
+
+        block CODE_FLASH_RAM_DATA_BLOCK with fixed order, alignment = 32
+        {
+            block CODE_FLASH_NORMAL_DATA_INIT_BLOCK with fixed order, alignment = 32
+            {
+                ro section .vtable_init,
+                ro section .data*_init,
+                ro section .preinit_array_init,
+                ro section .init_array_init,
+                ro section .fini_array_init,
+                ro section .jcr_init
+            },
+
+            block CODE_FLASH_PRIVILEGED_DATA_INIT_BLOCK with fixed order, alignment = 32
+            {
+                ro section privileged_data_init
+            }
+        }
+    },
+
+    block CODE_FLASH_GRAM_INITIALIZED_BLOCK with fixed order, alignment = 32
+    {
+        block DATA_FLASH_CODE_IN_GRAM_BLOCK with fixed order, alignment = 32
+        {
+            ro section .code_in_gram_init
+        },
+
+        block DATA_FLASH_GRAM_DATA_BLOCK with fixed order, alignment = 32
+        {
+            ro section .gram_vtable_init,
+            ro section .gram_data_init,
+            ro section .gram_preinit_array_init,
+            ro section .gram_init_array_init,
+            ro section .gram_fini_array_init,
+            ro section .gram_jcr_init
+        }
+    },
+
+    block CODE_FLASH_RRAM_INITIALIZED_BLOCK with fixed order, alignment = 32
+    {
+        block DATA_FLASH_CODE_IN_RRAM_BLOCK with fixed order, alignment = 32
+        {
+            ro section .code_in_rram_init
+        },
+
+        block DATA_FLASH_RRAM_DATA_BLOCK with fixed order, alignment = 32
+        {
+            ro section .rram_vtable_init,
+            ro section .rram_data_init,
+            ro section .rram_preinit_array_init,
+            ro section .rram_init_array_init,
+            ro section .rram_fini_array_init,
+            ro section .rram_jcr_init
+        }
+    },
+
+    block CODE_FLASH_RAMSELF_INITIALIZED_BLOCK with fixed order, alignment = 32
+    {
+        block DATA_FLASH_CODE_IN_RAMSELF_BLOCK with fixed order, alignment = 32
+        {
+            ro section .code_in_ramself_init
+        },
+
+        block DATA_FLASH_RAMSELF_DATA_BLOCK with fixed order, alignment = 32
+        {
+            ro section .ramself_vtable_init,
+            ro section .ramself_data_init,
+            ro section .ramself_preinit_array_init,
+            ro section .ramself_init_array_init,
+            ro section .ramself_fini_array_init,
+            ro section .ramself_jcr_init
+        }
+    }
+};
+
+"ROM" : place in ROM_region {block ROM_BLOCK};
+
+/* STCM-RAM placement blocks */
+define section __ddsc_RSIP_STCM_RAM_START               { public __ddsc_RSIP_STCM_RAM_START:                };
+keep { section __ddsc_RSIP_STCM_RAM_START               };
+define section __ddsc_RSIP_STCM_RAM_END                 { public __ddsc_RSIP_STCM_RAM_END:                  };
+keep { section __ddsc_RSIP_STCM_RAM_END                 };
+
+define block RSIP_STCM_RAM_BLOCK with fixed order, alignment = 32
+{
+    block __ddsc_RSIP_STCM_RAM_START with fixed order, alignment = 4 { section __ddsc_RSIP_STCM_RAM_START },
+
+    block RSIP_STCM_RAM_INITIALIZED_BLOCK with fixed order, alignment = 32
+    {
+        block CODE_IN_STCM_RAM_BLOCK with fixed order, alignment = 32
+        {
+            ro section .code_in_stcm_ram
+        },
+
+        block RSIP_STCM_RAM_DATA_BLOCK with fixed order, alignment = 32
+        {
+            rw section .RSIP_STCM_RAM_data,
+            rw section .data object *_rsip*
+        }
+    },
+
+    block RSIP_STCM_RAM_ZERO_INITIALIZED_BLOCK with fixed order, alignment = 32
+    {
+        block RSIP_STCM_RAM_BSS_BLOCK with fixed order, alignment = 32
+        {
+            zi section .RSIP_STCM_RAM_bss,
+            zi section .bss object *_rsip*
+        },
+    },
+
+    block RSIP_STACK_BLOCK with fixed order, alignment = 32
+    {
+        zi section .rsip_stack
+    },
+
+    block __ddsc_RSIP_STCM_RAM_END with fixed order, alignment = 4 { section __ddsc_RSIP_STCM_RAM_END },
+};
+
+"RSIP_STCM_RAM" : place in RSIP_STCM_RAM_region { block RSIP_STCM_RAM_BLOCK};
+
+/* RAM placement blocks */
+define section __ddsc_RAM_START                         { public __ddsc_RAM_START:                          };
+keep { section __ddsc_RAM_START                         };
+define section __ddsc_RAM_END                           { public __ddsc_RAM_END:                            };
+keep { section __ddsc_RAM_END                           };
+
+define block RAM_BLOCK with fixed order, alignment = 32
+{
+    block __ddsc_RAM_START with fixed order, alignment = 4 { section __ddsc_RAM_START },
+
+    block RAM_INITIALIZED_BLOCK with fixed order, alignment = 32
+    {
+        block CODE_IN_RAM_BLOCK with fixed order, alignment = 32
+        {
+            ro section .code_in_ram
+        },
+
+        block RAM_DATA_BLOCK with fixed order, alignment = 32
+        {
+            rw section .vtable,
+            rw section .data,
+            rw section .preinit_array,
+            rw section .init_array,
+            rw section .fini_array,
+            rw section .jcr
+        },
+
+        block PRIVILEGED_DATA_INIT_BLOCK with fixed order, alignment = 32
+        {
+            rw data section privileged_data*
+        }
+    },
+
+    block RAM_ZERO_INITIALIZED_BLOCK with fixed order, alignment = 32
+    {
+        block PRIVILEGED_DATA_ZI_BLOCK with fixed order, alignment = 32
+        {
+            zi section privileged_data*
+        },
+
+        block RAM_BSS_BLOCK with fixed order, alignment = 32
+        {
+            zi section .bss
+        }
+    },
+
+    block RAM_NOINIT_BLOCK with fixed order, alignment = 32
+    {
+        zi section .noinit
+    },
+
+    block CSTACK with fixed order, alignment = 32
+    {
+        zi section .stack
+    },
+
+    block __ddsc_RAM_END with fixed order, alignment = 4 { section __ddsc_RAM_END }
+};
+
+"RAM" : place in RAM_region {block RAM_BLOCK};
+
+/* GRAM placement block */
+define section __ddsc_GRAM_START                        { public __ddsc_GRAM_START:                         };
+keep { section __ddsc_GRAM_START                        };
+define section __ddsc_GRAM_END                          { public __ddsc_GRAM_END:                           };
+keep { section __ddsc_GRAM_END                          };
+
+define block GRAM_BLOCK with fixed order, alignment = 32
+{
+    block __ddsc_GRAM_START with fixed order, alignment = 4 { section __ddsc_GRAM_START },
+
+    block GRAM_INITIALIZED_BLOCK with fixed order, alignment = 32
+    {
+        block CODE_IN_GRAM_BLOCK with fixed order, alignment = 32
+        {
+            ro section .code_in_gram
+        },
+
+        block GRAM_DATA_BLOCK with fixed order, alignment = 32
+        {
+            rw section .gram_vtable,
+            rw section .gram_data,
+            rw section .gram_preinit_array,
+            rw section .gram_init_array,
+            rw section .gram_fini_array,
+            rw section .gram_jcr
+        }
+    },
+
+    block GRAM_NOINIT_BLOCK with fixed order, alignment = 32
+    {
+        zi section .gram_noinit
+    },
+
+    block GRAM_SECURE_ZERO_INITIALIZED_BLOCK with fixed order, alignment = 32
+    {
+        block GRAM_SECURE_BSS_BLOCK with fixed order, alignment = 32
+        {
+            zi section .RSIP_gram_bss*,
+            zi section .gram_bss object *_rsip*
+        },
+    },
+
+    block GRAM_ZERO_INITIALIZED_BLOCK with fixed order, alignment = 32
+    {
+        block GRAM_BSS_BLOCK with fixed order, alignment = 32
+        {
+            zi section .gram_bss
+        },
+
+        block HEAP with fixed order, alignment = 32
+        {
+            zi section .heap,
+            zi section HEAP
+        }
+    },
+
+    block __ddsc_GRAM_END with fixed order, alignment = 4 { section __ddsc_GRAM_END },
+};
+
+"GRAM" : place in GRAM_region {block GRAM_BLOCK};
+
+/* RRAM placement block */
+define section __ddsc_RRAM_START                        { public __ddsc_RRAM_START:                         };
+keep { section __ddsc_RRAM_START                        };
+define section __ddsc_RRAM_END                          { public __ddsc_RRAM_END:                           };
+keep { section __ddsc_RRAM_END                          };
+
+define block RRAM_BLOCK with fixed order, alignment = 32
+{
+    block __ddsc_RRAM_START with fixed order, alignment = 4 { section __ddsc_RRAM_START },
+
+    block RRAM_INITIALIZED_BLOCK with fixed order, alignment = 32
+    {
+        block CODE_IN_RRAM_BLOCK with fixed order, alignment = 32
+        {
+            ro section .code_in_rram
+        },
+
+        block RRAM_DATA_BLOCK with fixed order, alignment = 32
+        {
+            rw section .rram_vtable,
+            rw section .rram_data,
+            rw section .rram_preinit_array,
+            rw section .rram_init_array,
+            rw section .rram_fini_array,
+            rw section .rram_jcr
+        }
+    },
+
+    block RRAM_NOINIT_BLOCK with fixed order, alignment = 32
+    {
+        zi section .rram_noinit
+    },
+
+    block RRAM_ZERO_INITIALIZED_BLOCK with fixed order, alignment = 32
+    {
+        block RRAM_BSS_BLOCK with fixed order, alignment = 32
+        {
+            zi section .rram_bss
+        }
+    },
+
+    block __ddsc_RRAM_END with fixed order, alignment = 4 { section __ddsc_RRAM_END },
+};
+
+"RRAM" : place in RRAM_region {block RRAM_BLOCK};
+
+/* RAM_SELF placement block */
+define section __ddsc_RAM_SELF_START                    { public __ddsc_RAM_SELF_START:                     };
+keep { section __ddsc_RAM_SELF_START                    };
+define section __ddsc_RAM_SELF_END                      { public __ddsc_RAM_SELF_END:                       };
+keep { section __ddsc_RAM_SELF_END                      };
+
+define block RAMSELF_BLOCK with fixed order, alignment = 32
+{
+    block __ddsc_RAM_SELF_START with fixed order, alignment = 4 { section __ddsc_RAM_SELF_START },
+
+    block RAMSELF_INITIALIZED_BLOCK with fixed order, alignment = 32
+    {
+        block CODE_IN_RAMSELF_BLOCK with fixed order, alignment = 32
+        {
+            ro section .code_in_ramself
+        },
+
+        block RAMSELF_DATA_BLOCK with fixed order, alignment = 32
+        {
+            rw section .ramself_vtable,
+            rw section .ramself_data,
+            rw section .ramself_preinit_array,
+            rw section .ramself_init_array,
+            rw section .ramself_fini_array,
+            rw section .ramself_jcr
+        }
+    },
+
+    block RAMSELF_NOINIT_BLOCK with fixed order, alignment = 32
+    {
+        zi section .ramself_noinit
+    },
+
+    block RAMSELF_ZERO_INITIALIZED_BLOCK with fixed order, alignment = 32
+    {
+        block RAMSELF_BSS_BLOCK with fixed order, alignment = 32
+        {
+            zi section .ramself_bss
+        }
+    },
+
+    block __ddsc_RAM_SELF_END with fixed order, alignment = 4 { section __ddsc_RAM_SELF_END }
+};
+
+"RAMSELF" : place in RAM_SELF_region {block RAMSELF_BLOCK};
+
+/* DATA FLASH placement blocks */
+define section __ddsc_DATA_FLASH_START                  { public __ddsc_DATA_FLASH_START:                   };
+keep { section __ddsc_DATA_FLASH_START                  };
+define section __ddsc_DATA_FLASH_END                    { public __ddsc_DATA_FLASH_END:                     };
+keep { section __ddsc_DATA_FLASH_END                    };
+
+define block DATA_FLASH_BLOCK with fixed order
+{
+    block __ddsc_DATA_FLASH_START with fixed order, alignment = 4 { section __ddsc_DATA_FLASH_START },
+
+    block DATA_FLASH_SECTION_BLOCK with fixed order
+    {
+        ro section .data_flash
+    },
+
+    block __ddsc_DATA_FLASH_END with fixed order, alignment = 4 { section __ddsc_DATA_FLASH_END },
+};
+
+"DATAFLASH" : place in DATA_FLASH_region {block DATA_FLASH_BLOCK};
+
+/* OPBT placement blocks */
+define section __ddsc_OPBYTE_AREA_START                  { public __ddsc_OPBYTE_AREA_START:                 };
+keep { section __ddsc_OPBYTE_AREA_START                  };
+define section __ddsc_OPBYTE_AREA_END                    { public __ddsc_OPBYTE_AREA_END:                   };
+keep { section __ddsc_OPBYTE_AREA_END                    };
+
+define block OPBT_BLOCK with fixed order
+{
+    block __ddsc_OPBYTE_AREA_START with fixed order, alignment = 4 { section __ddsc_OPBYTE_AREA_START },
+
+    block OPBT0_BLOCK with fixed order
+    {
+        ro section .OPBT0_top
+    },
+
+    block __ddsc_OPBYTE_AREA_END with fixed order, alignment = 4 { section __ddsc_OPBYTE_AREA_END },
+};
+
+"OPBT" : place in OPBT_region {block OPBT_BLOCK};
+
+/***** Selectors/Block that must be kept ******/
+keep
+{
+    block RSIP_ROM_BLOCK,
+    block RSIP_VECTOR_TABLE,
+    block RSIP_CODE_FLASH_READONLY,
+    block CODE_FLASH_RSIP_STCM_RAM_INITIALIZED_BLOCK,
+    block CODE_FLASH_DATA_INIT_RSIP_STCM_RAM_BLOCK,
+    block VECTOR_TABLE,
+    block PRIVILEGED_FUNCTIONS_BLOCK,
+    block FREERTOS_SYSCALLS_BLOCK,
+    block CODE_FLASH_READONLY,
+    block CODE_FLASH_RAM_INITIALIZED_BLOCK,
+    block CODE_FLASH_CODE_IN_RAM_BLOCK,
+    block CODE_FLASH_RAM_DATA_BLOCK,
+    block CODE_FLASH_NORMAL_DATA_INIT_BLOCK,
+    block CODE_FLASH_PRIVILEGED_DATA_INIT_BLOCK,
+    block CODE_FLASH_GRAM_INITIALIZED_BLOCK,
+    block DATA_FLASH_CODE_IN_GRAM_BLOCK,
+    block DATA_FLASH_GRAM_DATA_BLOCK,
+    block CODE_FLASH_RRAM_INITIALIZED_BLOCK,
+    block DATA_FLASH_CODE_IN_RRAM_BLOCK,
+    block DATA_FLASH_RRAM_DATA_BLOCK,
+    block CODE_FLASH_RAMSELF_INITIALIZED_BLOCK,
+    block DATA_FLASH_CODE_IN_RAMSELF_BLOCK,
+    block DATA_FLASH_RAMSELF_DATA_BLOCK,
+    block RSIP_STCM_RAM_BLOCK,
+    block RSIP_STCM_RAM_INITIALIZED_BLOCK,
+    block CODE_IN_STCM_RAM_BLOCK,
+    block RSIP_STCM_RAM_DATA_BLOCK,
+    block RSIP_STCM_RAM_ZERO_INITIALIZED_BLOCK,
+    block RSIP_STCM_RAM_BSS_BLOCK,
+    block RSIP_STACK_BLOCK,
+    block RAM_BLOCK,
+    block RAM_INITIALIZED_BLOCK,
+    block CODE_IN_RAM_BLOCK,
+    block RAM_DATA_BLOCK,
+    block PRIVILEGED_DATA_INIT_BLOCK,
+    block PRIVILEGED_DATA_ZI_BLOCK,
+    block RAM_ZERO_INITIALIZED_BLOCK,
+    block RAM_NOINIT_BLOCK,
+    block RAM_BSS_BLOCK,
+    block HEAP,
+    block CSTACK,
+    block GRAM_BLOCK,
+    block GRAM_INITIALIZED_BLOCK,
+    block CODE_IN_GRAM_BLOCK,
+    block GRAM_DATA_BLOCK,
+    block GRAM_SECURE_ZERO_INITIALIZED_BLOCK,
+    block GRAM_ZERO_INITIALIZED_BLOCK,
+    block GRAM_NOINIT_BLOCK,
+    block GRAM_BSS_BLOCK,
+    block RRAM_BLOCK,
+    block RRAM_INITIALIZED_BLOCK,
+    block CODE_IN_RRAM_BLOCK,
+    block RRAM_DATA_BLOCK,
+    block RRAM_ZERO_INITIALIZED_BLOCK,
+    block RRAM_NOINIT_BLOCK,
+    block RRAM_BSS_BLOCK,
+    block RAMSELF_BLOCK,
+    block RAMSELF_INITIALIZED_BLOCK,
+    block CODE_IN_RAMSELF_BLOCK,
+    block RAMSELF_DATA_BLOCK,
+    block RAMSELF_ZERO_INITIALIZED_BLOCK,
+    block RAMSELF_NOINIT_BLOCK,
+    block RAMSELF_BSS_BLOCK,
+    block DATA_FLASH_BLOCK,
+    block DATA_FLASH_SECTION_BLOCK,
+    block OPBT_BLOCK,
+    block OPBT0_BLOCK
+};
+
+/* FSP handles initialization - manual init with alignment preservation */
+initialize manually with alignment preservation, packing = none
+{
+    rw,
+
+    section .code_in_ram,
+    section .code_in_gram,
+    section .code_in_rram,
+    section .code_in_ramself
+};
+
+/* Do not initialize these sections at program start */
+do not initialize
+{
+    zi
+};
+
+/* Define image symbols */
+/* Secure CPU */
+define image symbol __rsip_rom_start                                    = ADDR(RSIP_ROM_BLOCK);
+define image symbol __rsip_rom_end                                      = END(RSIP_ROM_BLOCK);
+
+/* Host CPU */
+define image symbol __rom_start                                         = ADDR(ROM_BLOCK);
+define image symbol __rom_end                                           = END(ROM_BLOCK);
+
+/***** FreeRTOS MPU regions. *****/
+
+/* FreeRTOS MPU privileged functions region.
+ * Keep the interrupt table data and privileged/kernel code in this protected region. */
+define image symbol __privileged_functions_start__                      = ADDR(VECTOR_TABLE);
+
+/* End the FreeRTOS MPU privileged functions region.
+ * Use an inclusive end address when the region contains data. */
+define image symbol __privileged_functions_end__                        = END(PRIVILEGED_FUNCTIONS_BLOCK) - 1;
+
+/* FreeRTOS MPU system-call wrapper region.
+ * Allow unprivileged tasks to call FreeRTOS APIs through SVC/system-call. */
+define image symbol __syscalls_flash_start__                            = ADDR(FREERTOS_SYSCALLS_BLOCK);
+
+/* End the FreeRTOS MPU system-call wrapper region.
+ * Use an inclusive end address when the region contains data. */
+define image symbol __syscalls_flash_end__                              = (SIZE(FREERTOS_SYSCALLS_BLOCK) > 0) ? (END(FREERTOS_SYSCALLS_BLOCK) - 1) : END(FREERTOS_SYSCALLS_BLOCK);
+
+/* FreeRTOS MPU unprivileged flash region.
+ * Normal application code is placed after this symbol. */
+define image symbol __unprivileged_flash_start__                        = ADDR(CODE_FLASH_READONLY);
+
+/* End the FreeRTOS MPU unprivileged flash region.
+ * Use an inclusive end address when the region contains data. */
+define image symbol __unprivileged_flash_end__                          = END(CODE_FLASH_READONLY) - 1;
+
+/***** FreeRTOS MPU RAM regions. *****/
+
+/* FreeRTOS MPU privileged data region.
+ * Keep the region inside the initialized data range,
+ * so that startup code can copy the initial values correctly. */
+define image symbol __privileged_ram_start__                           = ADDR(PRIVILEGED_DATA_INIT_BLOCK);
+
+/* End the FreeRTOS MPU privileged data region.
+ * Use an inclusive end address when the region contains data. */
+define image symbol __privileged_ram_end__                             = (SIZE(PRIVILEGED_DATA_ZI_BLOCK) > 0) ? (END(PRIVILEGED_DATA_ZI_BLOCK) - 1) : ((SIZE(PRIVILEGED_DATA_INIT_BLOCK) > 0) ? (END(PRIVILEGED_DATA_INIT_BLOCK) - 1) : END(PRIVILEGED_DATA_INIT_BLOCK));
+
+/* End of FreeRTOS MPU regions. */
+
+/* CODE FLASH symbol */
+define image symbol __code_flash_rsip_stcm_ram_initialized_block_start  = ADDR(CODE_FLASH_RSIP_STCM_RAM_INITIALIZED_BLOCK);
+define image symbol __code_flash_rsip_stcm_ram_initialized_block_end    = END(CODE_FLASH_RSIP_STCM_RAM_INITIALIZED_BLOCK);
+
+define image symbol __rsip_stcm_ram_initialized_block_start             = ADDR(RSIP_STCM_RAM_INITIALIZED_BLOCK);
+define image symbol __rsip_stcm_ram_initialized_block_end               = END(RSIP_STCM_RAM_INITIALIZED_BLOCK);
+
+define image symbol __rsip_stcm_ram_zero_initialized_block_start         = ADDR(RSIP_STCM_RAM_ZERO_INITIALIZED_BLOCK);
+define image symbol __rsip_stcm_ram_zero_initialized_block_end           = END(RSIP_STCM_RAM_ZERO_INITIALIZED_BLOCK);
+
+/* RAM */
+define image symbol __code_flash_ram_initialized_block_start            = ADDR(CODE_FLASH_RAM_INITIALIZED_BLOCK);
+define image symbol __code_flash_ram_initialized_block_end              = END(CODE_FLASH_RAM_INITIALIZED_BLOCK);
+
+define image symbol __ram_initialized_block_start                       = ADDR(RAM_INITIALIZED_BLOCK);
+define image symbol __ram_initialized_block_end                         = END(RAM_INITIALIZED_BLOCK);
+
+define image symbol __ram_zero_initialized_block_start                   = ADDR(RAM_ZERO_INITIALIZED_BLOCK);
+define image symbol __ram_zero_initialized_block_end                     = END(RAM_ZERO_INITIALIZED_BLOCK);
+
+/* GRAM */
+define image symbol __code_flash_gram_initialized_block_start           = ADDR(CODE_FLASH_GRAM_INITIALIZED_BLOCK);
+define image symbol __code_flash_gram_initialized_block_end             = END(CODE_FLASH_GRAM_INITIALIZED_BLOCK);
+
+define image symbol __gram_initialized_block_start                      = ADDR(GRAM_INITIALIZED_BLOCK);
+define image symbol __gram_initialized_block_end                        = END(GRAM_INITIALIZED_BLOCK);
+
+define image symbol __gram_secure_zero_initialized_block_start          = ADDR(GRAM_SECURE_ZERO_INITIALIZED_BLOCK);
+define image symbol __gram_secure_zero_initialized_block_end            = END(GRAM_SECURE_ZERO_INITIALIZED_BLOCK);
+
+define image symbol __gram_zero_initialized_block_start                  = ADDR(GRAM_ZERO_INITIALIZED_BLOCK);
+define image symbol __gram_zero_initialized_block_end                    = END(GRAM_ZERO_INITIALIZED_BLOCK);
+
+/* RRAM */
+define image symbol __code_flash_rram_initialized_block_start           = ADDR(CODE_FLASH_RRAM_INITIALIZED_BLOCK);
+define image symbol __code_flash_rram_initialized_block_end             = END(CODE_FLASH_RRAM_INITIALIZED_BLOCK);
+
+define image symbol __rram_initialized_block_start                      = ADDR(RRAM_INITIALIZED_BLOCK);
+define image symbol __rram_initialized_block_end                        = END(RRAM_INITIALIZED_BLOCK);
+
+define image symbol __rram_zero_initialized_block_start                  = ADDR(RRAM_ZERO_INITIALIZED_BLOCK);
+define image symbol __rram_zero_initialized_block_end                    = END(RRAM_ZERO_INITIALIZED_BLOCK);
+
+/* RAM-SELF */
+define image symbol __code_flash_ramself_initialized_block_start        = ADDR(CODE_FLASH_RAMSELF_INITIALIZED_BLOCK);
+define image symbol __code_flash_ramself_initialized_block_end          = END(CODE_FLASH_RAMSELF_INITIALIZED_BLOCK);
+
+define image symbol __ramself_initialized_block_start                   = ADDR(RAMSELF_INITIALIZED_BLOCK);
+define image symbol __ramself_initialized_block_end                     = END(RAMSELF_INITIALIZED_BLOCK);
+
+define image symbol __ramself_zero_initialized_block_start               = ADDR(RAMSELF_ZERO_INITIALIZED_BLOCK);
+define image symbol __ramself_zero_initialized_block_end                 = END(RAMSELF_ZERO_INITIALIZED_BLOCK);

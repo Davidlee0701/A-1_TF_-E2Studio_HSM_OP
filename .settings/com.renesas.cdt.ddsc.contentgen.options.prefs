@@ -1,0 +1,4 @@
+eclipse.preferences.version=1
+options/suppresswarningspaths=rcarmcu/arm
+options/toolchainversion=15.2.1.arm-15-86
+toolchain.version=15.2.1.arm-15-86
